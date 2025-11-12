@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusReconcile | ERP Reconciliation Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Particle Background -->
+<div id="particles-js"></div>
+
+<!-- Main Container -->
+<div class="nexus-container">
+
+  <!-- Header -->
+  <header class="nexus-header">
+    <div class="header-content">
+      <h1 class="logo">NEXUS<span>RECONCILE</span></h1>
+      <div class="header-controls">
+        <button id="darkModeToggle" class="theme-toggle neumorphic-btn">🌓</button>
+        <button id="helpBtn" class="neumorphic-btn">?</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Dashboard Grid -->
+  <div class="dashboard-grid">
+    
+    <!-- Upload Panel -->
+    <div class="panel upload-panel neumorphic-card">
+      <div class="panel-header">
+        <h2><span class="icon">📁</span> Data Upload</h2>
+      </div>
+      <div class="panel-content">
+        <div class="file-upload-area">
+          <div class="file-input-group">
+            <label class="file-label neumorphic-btn">
+              <span>ERP File</span>
+              <input type="file" id="erpFile" accept=".csv,.xlsx,.xls">
+            </label>
+            <div id="erpFileName" class="file-name">No file selected</div>
+          </div>
+          
+          <div class="file-input-group">
+            <label class="file-label neumorphic-btn">
+              <span>Local File</span>
+              <input type="file" id="localFile" accept=".csv,.xlsx,.xls">
+            </label>
+            <div id="localFileName" class="file-name">No file selected</div>
+          </div>
+          
+          <button id="compareBtn" class="primary-btn neumorphic-btn">
+            <span class="btn-icon">⚡</span> Reconcile Data
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Panel -->
+    <div class="panel stats-panel neumorphic-card">
+      <div class="panel-header">
+        <h2><span class="icon">📊</span> Reconciliation Stats</h2>
+      </div>
+      <div class="panel-content">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="totalERP">0</div>
+            <div class="stat-label">Total ERP</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="totalLocal">0</div>
+            <div class="stat-label">Total Local</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="discrepancies">0</div>
+            <div class="stat-label">Discrepancies</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="matchRate">0%</div>
+            <div class="stat-label">Match Rate</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters Panel -->
+    <div class="panel filters-panel neumorphic-card">
+      <div class="panel-header">
+        <h2><span class="icon">🔍</span> Data Filters</h2>
+      </div>
+      <div class="panel-content">
+        <div class="filters-grid">
+          <div class="filter-group">
+            <label>Account Search</label>
+            <input type="text" id="searchAccount" class="neumorphic-input" placeholder="Search accounts...">
+          </div>
+          
+          <div class="filter-group">
+            <label>Date Range</label>
+            <div class="date-range-group">
+              <input type="date" id="startDate" class="neumorphic-input">
+              <span>to</span>
+              <input type="date" id="endDate" class="neumorphic-input">
+            </div>
+            <button id="applyDateRangeBtn" class="neumorphic-btn small-btn">Apply</button>
+          </div>
+          
+          <div class="filter-group">
+            <label>Discrepancy Range</label>
+            <div class="range-group">
+              <input type="number" id="minDiscrepancy" class="neumorphic-input" placeholder="Min" step="0.01">
+              <span>-</span>
+              <input type="number" id="maxDiscrepancy" class="neumorphic-input" placeholder="Max" step="0.01">
+            </div>
+          </div>
+          
+          <div class="filter-group">
+            <label>Status Filter</label>
+            <select id="statusFilter" class="neumorphic-input">
+              <option value="all">All Records</option>
+              <option value="matched">Matched</option>
+              <option value="discrepancy">Discrepancy</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="filter-actions">
+          <button id="applyAdvancedFilterBtn" class="neumorphic-btn">Apply Filters</button>
+          <button id="resetFiltersBtn" class="neumorphic-btn secondary-btn">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visualization Panel -->
+    <div class="panel visualization-panel neumorphic-card">
+      <div class="panel-header">
+        <h2><span class="icon">📈</span> Data Insights</h2>
+      </div>
+      <div class="panel-content">
+        <div class="chart-container">
+          <canvas id="discrepancyChart"></canvas>
+        </div>
+        <div class="chart-container">
+          <canvas id="matchChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export Panel -->
+    <div class="panel export-panel neumorphic-card">
+      <div class="panel-header">
+        <h2><span class="icon">💾</span> Export Results</h2>
+      </div>
+      <div class="panel-content">
+        <div class="export-options">
+          <select id="exportType" class="neumorphic-input">
+            <option value="csv">CSV Format</option>
+            <option value="xlsx">Excel Format</option>
+            <option value="pdf">PDF Report</option>
+          </select>
+          <button id="exportBtn" class="neumorphic-btn primary-btn" style="display:none;">
+            <span class="btn-icon">📥</span> Download
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Panel -->
+    <div class="panel results-panel neumorphic-card full-width">
+      <div class="panel-header">
+        <h2><span class="icon">📋</span> Reconciliation Results</h2>
+        <div class="panel-actions">
+          <input type="checkbox" id="selectAll">
+          <label for="selectAll">Select All</label>
+        </div>
+      </div>
+      <div class="panel-content">
+        <div id="tableContainer" class="table-container">
+          <table id="resultTable">
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="headerSelectAll"></th>
+                <th>Date</th>
+                <th>Account</th>
+                <th>ERP Amount</th>
+                <th>Local Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading" class="loading-overlay" style="display:none;">
+    <div class="loading-content">
+      <div class="loading-spinner"></div>
+      <p id="progressText">Initializing quantum processors...</p>
+      <div id="progressContainer" class="progress-bar-container">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="helpModal" class="modal" style="display:none;">
+    <div class="modal-content neumorphic-card">
+      <span class="close">&times;</span>
+      <h2>NexusReconcile Guide</h2>
+      <ul>
+        <li><strong>Upload Files:</strong> Upload your ERP and Local files in CSV or Excel format.</li>
+        <li><strong>Reconcile:</strong> Click "Reconcile Data" to process and view results.</li>
+        <li><strong>Table Colors:</strong>
+          <ul>
+            <li><span style="color:#00ff9d;">✔ Matched</span>: Local amount matches ERP amount.</li>
+            <li><span style="background-color:rgba(255,0,100,0.2);">Red row / Discrepancy badge</span>: Local amount does not match ERP amount.</li>
+          </ul>
+        </li>
+        <li><strong>Filters:</strong> Use search and filters to focus on specific accounts or periods.</li>
+        <li><strong>Export:</strong> Export selected rows as CSV, Excel, or PDF.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- External JS libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/particlesjs/2.2.3/particles.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Main JS -->
+<script src="script.js"></script>
+</body>
+</html>
